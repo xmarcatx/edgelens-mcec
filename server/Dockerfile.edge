@@ -1,0 +1,15 @@
+# EdgeLens EDGE node - runs on your PC (the edge tier of the 3-tier architecture)
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=5000 \
+    DB_PATH=/data/edge.db IMAGE_DIR=/data/images \
+    MODEL_PATH=/models/mobilenet_v1_1.0_224_quant.tflite \
+    LABELS_PATH=/models/labels_mobilenet_quant_v1_224.txt
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY edgelens_core ./edgelens_core
+COPY edge ./edge
+VOLUME ["/data", "/models"]
+EXPOSE 5000
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:5000/health')"
+CMD ["sh", "-c", "gunicorn -w 1 --threads 4 -b 0.0.0.0:${PORT} edge.wsgi:app"]

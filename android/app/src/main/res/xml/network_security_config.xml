@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The edge node runs on the local network (plain HTTP); the LB exposes HTTP too
+     (no domain -> no managed TLS certificate). Restrict in production. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

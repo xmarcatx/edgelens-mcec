@@ -1,0 +1,8 @@
+# gcloud builds submit server --config server/cloudbuild.yaml \
+#   --substitutions=_IMAGE=europe-west1-docker.pkg.dev/PROJECT_ID/edgelens/cloud:v1
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "Dockerfile.cloud", "-t", "${_IMAGE}", "."]
+images: ["${_IMAGE}"]
+substitutions:
+  _IMAGE: europe-west1-docker.pkg.dev/PROJECT_ID/edgelens/cloud:v1

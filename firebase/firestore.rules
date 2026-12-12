@@ -1,0 +1,16 @@
+rules_version = '2';
+// Cloud Firestore security rules (deployed by Terraform, see infra/terraform/firebase.tf)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /observations/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    // written only by Cloud Run / Cloud Function (service accounts bypass rules)
+    match /stats/{doc} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Copy to local.properties (Android Studio creates it automatically)
+sdk.dir=/path/to/Android/Sdk
+# Default endpoints shown in Settings (can be changed at runtime in the app)
+edgelens.edgeUrl=http://192.168.1.10:5000/
+edgelens.cloudUrl=http://YOUR_LB_IP/

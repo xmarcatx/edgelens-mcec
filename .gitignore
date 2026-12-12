@@ -1,0 +1,27 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/google-services.json
+android/app/src/main/assets/*.tflite
+android/app/src/main/assets/labels_*.txt
+android/.idea/
+*.iml
+.kotlin/
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+server/data/
+server/models/*.tflite
+server/models/*.txt
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/terraform.tfvars
+infra/terraform/.build/
+# Evaluation output
+evaluation/results/
+*.csv
+.DS_Store

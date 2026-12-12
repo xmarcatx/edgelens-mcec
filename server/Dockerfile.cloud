@@ -1,0 +1,14 @@
+# EdgeLens CLOUD service - deployed on Cloud Run AND on the Compute Engine MIG
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8080 \
+    MODEL_PATH=/models/mobilenet_v1_1.0_224_quant.tflite \
+    LABELS_PATH=/models/labels_mobilenet_quant_v1_224.txt
+WORKDIR /app
+COPY requirements.txt requirements-cloud.txt ./
+RUN pip install --no-cache-dir -r requirements-cloud.txt
+COPY edgelens_core ./edgelens_core
+COPY cloud ./cloud
+# the model is baked into the cloud image (download it into server/models first)
+COPY models /models
+EXPOSE 8080
+CMD ["sh", "-c", "gunicorn -w 2 --threads 4 -b 0.0.0.0:${PORT} cloud.wsgi:app"]

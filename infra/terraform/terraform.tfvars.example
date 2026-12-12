@@ -1,0 +1,8 @@
+project_id             = "your-firebase-project-id"
+region                 = "europe-west1"
+cloud_image            = "europe-west1-docker.pkg.dev/your-firebase-project-id/edgelens/cloud:v1"
+images_bucket          = "your-firebase-project-id.firebasestorage.app"
+images_bucket_location = "europe-west1"   # lower case; "us" / "eu" for multi-region buckets
+create_firestore       = false            # true only if Firestore was NOT created from the Firebase console
+auth_mode              = "firebase"
+edge_shared_key        = "a-long-random-string"

@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">EdgeLens</string>
+    <string name="channel_sync">Sync and processing</string>
+</resources>
