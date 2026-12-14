@@ -55,7 +55,19 @@ data class AnalysisResult(
     val classifier: String,
 ) {
     val networkMs: Double? get() = serverMs?.let { (latencyMs - it).coerceAtLeast(0.0) }
-    val topLabel: String get() = labels.maxByOrNull { it.score }?.label ?: "unknown"
+    val bestLabel: LabelScore? get() = labels.maxByOrNull { it.score }
+
+    /** True when the best label reaches [CONFIDENCE_THRESHOLD]. */
+    val isConfident: Boolean get() = (bestLabel?.score ?: 0f) >= CONFIDENCE_THRESHOLD
+
+    /** Best label, "Uncertain" when the classifiers are not confident enough, "unknown" without labels. */
+    val topLabel: String
+        get() = bestLabel?.let { if (it.score >= CONFIDENCE_THRESHOLD) it.label else "Uncertain" } ?: "unknown"
+
+    companion object {
+        /** Below this score a label is shown as low confidence (MobileNet v1 top-1 is ~70%). */
+        const val CONFIDENCE_THRESHOLD = 0.35f
+    }
 }
 
 data class Observation(

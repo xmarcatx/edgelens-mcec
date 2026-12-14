@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import it.uniroma1.edgelens.domain.AnalysisResult
 import it.uniroma1.edgelens.domain.OrientationMath
 import it.uniroma1.edgelens.ml.ImageUtils
 import it.uniroma1.edgelens.ml.OpenCvProcessor
@@ -92,7 +93,11 @@ fun DetailScreen(onBack: () -> Unit, vm: DetailViewModel = viewModel(factory = A
             }
             val a = o.analysis
             InfoCard("Analysis — ${a.tier}", listOf(
-                "Labels" to a.labels.joinToString("\n") { "${it.label} ${(it.score * 100).fmt(0)}% (${it.source})" }.ifEmpty { "-" },
+                "Labels" to a.labels.joinToString("\n") {
+                    "${it.label} ${(it.score * 100).fmt(0)}% (${it.source})" +
+                        if (it.score < AnalysisResult.CONFIDENCE_THRESHOLD) " – low confidence" else ""
+                }.ifEmpty { "-" },
+                "Best guess" to (a.bestLabel?.let { "${it.label} ${(it.score * 100).fmt(0)}%" + if (a.isConfident) "" else " (uncertain)" } ?: "-"),
                 "End-to-end latency" to "${a.latencyMs.fmt(0)} ms",
                 "Server processing" to (a.serverMs?.let { "${it.fmt(0)} ms" } ?: "on device"),
                 "Network + queueing" to (a.networkMs?.let { "${it.fmt(0)} ms" } ?: "-"),
