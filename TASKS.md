@@ -14,4 +14,7 @@
 - [x] Cloud Function (thumbnails) + Firebase security rules
 - [x] Terraform: APIs, registry, IAM, Firestore, Cloud Run, MIG + autoscaler, LB, Function, rules
 - [x] Evaluation scripts + documentation
+- [x] Firebase configured: Auth (email/password + anonymous), Firestore and Storage in europe-west1
+- [x] Firestore/Storage security rules deployed from firebase/*.rules
+- [x] Direct Mobile → Firebase sync tested (edge offline fallback): documents in observations, images in Storage
 - [ ] Build on a device, collect real measurements, fill docs/results
