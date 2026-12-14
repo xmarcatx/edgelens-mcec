@@ -35,6 +35,9 @@ class BenchmarkRunner(
     ): Flow<BenchmarkProgress> = flow {
         val session = UUID.randomUUID().toString().take(8)
         for (tier in tiers) {
+            // Warm-up run, not recorded: the first request loads models and opens
+            // connections (cold start) and would inflate mean and p95.
+            runCatching { analysis.analyze(image, tier) }
             val before = chargeMicroAh()
             for (i in 1..runsPerTier) {
                 val ts = System.currentTimeMillis()
@@ -48,7 +51,8 @@ class BenchmarkRunner(
                 }
                 val isLast = i == runsPerTier
                 val after = if (isLast) chargeMicroAh() else 0L
-                val energy = if (isLast && before > 0 && after > 0) (before - after).coerceAtLeast(0) else null
+                // null = not measurable (emulator, or batch too short for the charge counter)
+                val energy = if (isLast && before > 0 && after > 0) (before - after).takeIf { it > 0 } else null
                 dao.insert(if (energy != null) entity.copy(energyMicroAh = energy) else entity)
                 emit(BenchmarkProgress(tier, i, runsPerTier, entity.latencyMs.takeIf { entity.success }))
             }
