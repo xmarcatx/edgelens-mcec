@@ -24,7 +24,7 @@ resource "google_compute_instance_template" "worker" {
   }
 
   metadata = {
-    startup-script = <<-EOT
+    startup-script = replace(<<-EOT
       #!/bin/bash
       export HOME=/tmp/edgelens && mkdir -p $HOME
       docker-credential-gcr configure-docker --registries=${var.region}-docker.pkg.dev
@@ -35,6 +35,7 @@ resource "google_compute_instance_template" "worker" {
         -e GOOGLE_CLOUD_PROJECT=${var.project_id} \
         ${var.cloud_image}
     EOT
+    , "\r", "")
   }
 
   lifecycle { create_before_destroy = true }
