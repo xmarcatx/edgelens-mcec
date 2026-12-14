@@ -76,3 +76,33 @@ def test_store_and_forward_when_cloud_down(setup, sharp_jpeg):
     assert store.stats()["pending"] == 0
     listed = client.get("/observations").get_json()
     assert listed[0]["forwarded"] and "image_path" not in listed[0]
+
+
+def test_faces_are_blurred_in_the_right_place(tmp_path, monkeypatch):
+    """Regression: boxes found on the resized image must be applied to the same image."""
+    import cv2
+    import numpy as np
+    import edge.app as edge_app
+
+    rng = np.random.default_rng(3)
+    big = rng.integers(0, 255, (1500, 2000, 3), dtype=np.uint8)  # larger than MAX_SIDE (1024)
+    ok, buf = cv2.imencode(".png", big)
+
+    def fake_analyze(img, classifier=None):
+        from edgelens_core.processing import AnalysisResult
+        h, w = img.shape[:2]
+        return AnalysisResult(width=w, height=h, brightness=0, sharpness=0, edge_density=0,
+                              dominant_color="#000000", faces=[(400, 300, 200, 200)])
+
+    monkeypatch.setattr(edge_app, "analyze_array", fake_analyze)
+    store = EdgeStore(str(tmp_path / "e.db"), str(tmp_path / "img"))
+    monkeypatch.setenv("FORWARD_MAX_SIDE", "4000")  # keep the saved copy at the analysed size
+    app = create_app(store, FakeCloud(), start_forwarder=False)
+    r = app.test_client().post("/observations", data={"image": (io.BytesIO(buf.tobytes()), "a.png"),
+                                                     "metadata": "{}"}, content_type="multipart/form-data")
+    assert r.status_code == 201
+    saved = cv2.imread(store.list()[0]["image_path"])
+    assert max(saved.shape[:2]) == 1024
+    inside = saved[320:480, 420:580]
+    outside = saved[50:200, 50:200]
+    assert inside.std() < outside.std() / 2  # the face box itself is blurred

@@ -20,7 +20,7 @@ from flask import Flask, jsonify, request
 
 from edgelens_core import anonymize_faces, decode_image, encode_jpeg
 from edgelens_core.auth import AuthError, resolve_uid
-from edgelens_core.processing import analyze_array
+from edgelens_core.processing import analyze_array, resize_max_side
 
 from .cloud_client import CloudClient
 from .store import EdgeStore
@@ -77,7 +77,9 @@ def create_app(store: EdgeStore | None = None, cloud: CloudClient | None = None,
         uid = _uid()
         data = _image_bytes()
         metadata = json.loads(request.form.get("metadata", "{}"))
-        img = decode_image(data)
+        # Resize BEFORE analysing: face boxes must be in the same coordinates
+        # as the image we blur (analyze_array works on the resized image).
+        img = resize_max_side(decode_image(data))
         analysis = analyze_array(img)
         safe = anonymize_faces(img, analysis.faces)  # privacy: faces never leave the edge
         reduced = encode_jpeg(safe, quality=forward_quality, max_side=forward_side)
